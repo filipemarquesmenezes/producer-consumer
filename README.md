@@ -19,6 +19,8 @@ docker compose logs -f producer-1 producer-2
 
 Compose starts a Kafka broker in KRaft mode (no ZooKeeper), creates the `messages` topic with three partitions, runs two producer instances and one consumer, and exposes Nginx on port 8080. The first image build downloads Gradle and Java dependencies and runs each project's tests. Nginx can return 502 briefly while producers start.
 
+Open [the welcome page](http://localhost:8080) to send messages from your browser and inspect the `X-Producer` header in the displayed result. Browsing to `/messages` redirects to this page; `POST /messages` remains the publishing endpoint.
+
 Send one message:
 
 ```sh
