@@ -26,9 +26,16 @@ class MessageListenerTest {
     @Autowired KafkaTemplate<String, String> kafka;
 
     @Test
-    void printsConsumedMessage(CapturedOutput output) throws Exception {
-        kafka.send("messages", "Hello from the consumer test").get(10, TimeUnit.SECONDS);
+    void logsMultilinePayloadInOneJsonRecord(CapturedOutput output) throws Exception {
+        kafka.send("messages", "Hello from the consumer test\r\nSecond line").get(10, TimeUnit.SECONDS);
         await().atMost(Duration.ofSeconds(15)).untilAsserted(() ->
-                assertThat(output.getOut()).contains("Received message: Hello from the consumer test"));
+                assertThat(output.getOut().lines()
+                        .filter(line -> line.contains("\"message\":\"Received message\""))
+                        .toList())
+                        .singleElement()
+                        .satisfies(line -> assertThat(line)
+                                .startsWith("{")
+                                .endsWith("}")
+                                .contains("\"payload\":\"Hello from the consumer test\\r\\nSecond line\"")));
     }
 }

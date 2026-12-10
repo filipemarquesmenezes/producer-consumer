@@ -11,6 +11,10 @@ spring:
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     listener:
       ack-mode: record
+logging:
+  structured:
+    format:
+      console: logstash
 app:
   kafka:
     topic: ${KAFKA_TOPIC:messages}

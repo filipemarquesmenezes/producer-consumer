@@ -3,7 +3,7 @@
 Two independent Java 21 / Spring Boot 4.2.0 / Gradle 9.9.3 projects, each with its own wrapper and Dockerfile:
 
 - `producer/`: accepts one JSON message per `POST /messages` and publishes its string value to Kafka.
-- `consumer/`: subscribes to `messages` and prints `Received message: <message>` to stdout.
+- `consumer/`: subscribes to `messages` and writes one JSON log record per message to stdout, with the message value in `payload`.
 
 ![Architecture: REST client through Nginx and two producers to Kafka and the consumer, with Kafka UI and persistent storage](docs/architecture.svg)
 
@@ -41,10 +41,10 @@ Watch the consumer:
 
 ```sh
 docker compose logs -f consumer
-# Received message: Hello Kafka!
+# Look for "message":"Received message" and "payload":"Hello Kafka!".
 ```
 
-Verify round-robin balancing by repeating the request and inspecting the `X-Producer` response header; it identifies the upstream producer IP and port. Both producer instances are private to the Compose network.
+Verify round-robin balancing by repeating the request and inspecting the `X-Producer` response header for the upstream producer IP and port. Both producer instances are private to the Compose network. Nginx can try the other producer for `GET` and `HEAD` requests. Each `POST` request gets one upstream attempt.
 
 ```sh
 for i in 1 2 3 4; do
